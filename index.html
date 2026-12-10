@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where do you draw the line? — AoM 2027 PDW survey</title>
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5d6576; --line:#dde1e8; --bg:#f6f5f1; --card:#ffffff;
+    --accent:#1f4e79; --accent-soft:#e6eef6; --ok:#2f6b3f; --no:#8a2f2f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:17px/1.55 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+  header.top{display:flex;justify-content:space-between;align-items:center;
+    font:13px/1.3 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--muted);margin-bottom:18px}
+  .bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:26px}
+  .bar>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:30px 32px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  h1{font-size:30px;line-height:1.2;margin:0 0 6px;font-weight:600}
+  h2{font-size:22px;margin:0 0 12px;font-weight:600}
+  .kicker{font:600 12px/1 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+  p{margin:0 0 14px}
+  .muted{color:var(--muted)}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+  .facts div{background:var(--accent-soft);border-radius:8px;padding:12px 14px;
+    font:14px/1.35 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .facts b{display:block;font-size:18px;margin-bottom:2px}
+  .stem{font-style:italic;color:var(--muted);margin-bottom:6px}
+  .item{font-size:21px;line-height:1.4;margin:0 0 6px}
+  .instr{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 6px 6px 0;margin:16px 0;font-size:15.5px}
+  .q{border-top:1px solid var(--line);padding:18px 0 4px;transition:opacity .2s}
+  .q.dim{opacity:.45}
+  .q .qt{margin-bottom:10px}
+  .q .qn{font:600 12px/1 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--accent);margin-right:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts.pct{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;max-width:640px}
+  .opts.pct button{padding:9px 0;min-width:0}
+  button.opt{font:15px/1.2 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:10px 16px;cursor:pointer;color:var(--ink)}
+  button.opt:hover{border-color:var(--accent)}
+  button.opt.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.opt.big{padding:13px 26px;font-size:16px}
+  .scale-lab{display:flex;justify-content:space-between;font:12px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--muted);margin-top:4px;max-width:640px}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:26px}
+  button.primary{font:600 16px/1 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:14px 26px;cursor:pointer}
+  button.primary:disabled{opacity:.35;cursor:not-allowed}
+  button.link{background:none;border:0;color:var(--muted);font:14px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;text-decoration:underline}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;margin:18px 0 4px}
+  .consent input{margin-top:5px;width:18px;height:18px}
+  .err{color:var(--no);font:14px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin-top:10px}
+  .save{font:12px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--muted)}
+  @media (max-width:560px){.opts.pct{grid-template-columns:repeat(6,1fr)}.scale-lab{display:none}.card{padding:22px 18px}.facts{grid-template-columns:1fr}.item{font-size:19px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span>Academy of Management 2027 · Professional Development Workshop</span><span class="save" id="saveState"></span></header>
+  <div class="bar"><div id="progress"></div></div>
+  <main id="app" class="card"></main>
+</div>
+
+<script>
+/* ======================================================================
+   CONFIGURATION — paste your Supabase project URL and anon (public) key.
+   Leave blank to run in demo mode (answers stay in this browser only).
+   ====================================================================== */
+const SUPABASE_URL = "https://jgafbalhnqknxsdvnlfh.supabase.co";       // e.g. "https://abcdxyz.supabase.co"
+const SUPABASE_ANON_KEY = "sb_publishable_28lOjEaGsIMovQoRtx5g8w_a4WGmCXz";  // Project Settings → API Keys → publishable key (sb_publishable_…) or legacy anon key
+const SURVEY_VERSION = "pdw2027-v1";
+
+/* ======================================================================
+   SURVEY CONTENT — from the PDW proposal (survey section and Appendix A).
+   ====================================================================== */
+const INSTRUCTION = "Assume any tool mentioned is approved by the journal or your institution and does not retain what you give it.";
+
+const ROLES = {
+  author:   { label:"Authoring", noun:"an author",
+              stem:"In a paper you will submit under your own name as sole or lead author, is it acceptable to…" },
+  reviewer: { label:"Reviewing", noun:"a reviewer",
+              stem:"In a review you will submit under your own name, is it acceptable to…" },
+  editor:   { label:"Editing", noun:"a handling editor",
+              stem:"In a decision you will send under your own name as the handling editor, is it acceptable to…" }
+};
+
+// Twelve positions (Appendix A). Rows 10–11 originally read "Have that agent…", which
+// refers back to row 9; with items shown in random order they name the agent in full.
+const ITEMS = [
+ {n:1, regime:"Conventional tools",
+  author:"Use your word processor’s grammar checker to correct grammar and punctuation, accepting or rejecting each suggestion",
+  reviewer:"Use your word processor’s grammar checker on your report, accepting or rejecting each suggestion",
+  editor:"Use your word processor’s grammar checker on your decision letter, accepting or rejecting each suggestion"},
+ {n:2, regime:"Conventional tools",
+  author:"Use a statistical package (e.g., R, Stata) to run the analyses reported in the paper",
+  reviewer:"Use statistical software to rerun the authors’ analyses from their posted data and code",
+  editor:"Use software to verify that the authors’ posted data and code reproduce their reported results"},
+ {n:3, regime:"LLM as aid",
+  author:"Use an LLM to correct the spelling and grammar of your draft",
+  reviewer:"Use an LLM to correct the spelling and grammar of your report",
+  editor:"Use an LLM to correct the spelling and grammar of your decision letter"},
+ {n:4, regime:"LLM as aid",
+  author:"Use an LLM to redraft a paragraph you wrote, for clarity, keeping the content",
+  reviewer:"Use an LLM to redraft a paragraph of your report, for clarity, keeping the content",
+  editor:"Use an LLM to redraft a paragraph of your decision letter, for clarity, keeping the content"},
+ {n:5, regime:"LLM as aid",
+  author:"Use an LLM to compose a section (e.g., the introduction) from your detailed outline of it",
+  reviewer:"Use an LLM to compose a section of your report from your detailed outline of it",
+  editor:"Use an LLM to compose the section of your decision letter that explains the decision, from your detailed outline of it"},
+ {n:6, regime:"LLM as generator",
+  author:"Prompt an LLM to write the introduction from a brief description of the paper’s question and findings, leaving the framing of the contribution to the model, then edit the result",
+  reviewer:"Prompt an LLM to write the opening of your report from a brief note of your recommendation and main concerns, leaving the framing of them to the model, then edit the result",
+  editor:"Prompt an LLM to write the opening of your decision letter from a brief note of the decision and its main reasons, leaving the framing of them to the model, then edit the result"},
+ {n:7, regime:"LLM as generator",
+  author:"Prompt an LLM to write the literature review, then edit the result",
+  reviewer:"Prompt an LLM to write the section of your report that situates the manuscript in its literature, then edit the result",
+  editor:"Prompt an LLM to write the section of your decision letter that synthesizes what the reviewers said, then edit the result"},
+ {n:8, regime:"LLM as generator",
+  author:"Prompt an LLM to generate the paper’s central theoretical argument, which you then refine",
+  reviewer:"Prompt an LLM to generate the overall assessment of the manuscript’s contribution, which you then refine",
+  editor:"Prompt an LLM to generate the assessment of the manuscript’s contribution on which your decision rests, which you then refine"},
+ {n:9, regime:"Configured agent",
+  author:"Have an agent you configured build the formal model of your theory, which you then refine",
+  reviewer:"Have an agent you configured build a formal reconstruction of the manuscript’s argument against standards you set, which you then refine",
+  editor:"Have an agent you configured build a formal comparison of the reviews, mapping where and why they agree and disagree against criteria you set, which you then refine"},
+ {n:10, regime:"Configured agent",
+  author:"Have an agent you configured check the proofs of theorems you stated and proved",
+  reviewer:"Have an agent you configured check the critique in your draft review against the standards you set",
+  editor:"Have an agent you configured check your assessment of the manuscript against the criteria you set"},
+ {n:11, regime:"Configured agent",
+  author:"Have an agent you configured generate the proofs of theorems you stated",
+  reviewer:"Have an agent you configured generate the arguments supporting objections you have stated",
+  editor:"Have an agent you configured generate the reasoning supporting an assessment you have stated"},
+ {n:12, regime:"Configured agent",
+  author:"Have an agent you configured write the entire paper (theory, analysis, and prose), which you then approve and submit under your name",
+  reviewer:"Have an agent you configured write the entire report and recommendation, which you then approve and submit under your name",
+  editor:"Have an agent you configured make the decision and write the letter, which you then approve and send under your name"}
+];
+const Q6_ITEMS = [4,5,8,12];
+
+const PCT = [0,10,20,30,40,50,60,70,80,90,100];
+
+function questionsFor(role, n){
+  const qs = [
+    {id:"q1", text:"Is this use acceptable?", type:"choice", opts:[["ok","OK"],["not_ok","Not OK"]]},
+    {id:"q2", text:"What fraction of researchers in your field would answer OK?", type:"pct"},
+    {id:"q3", type:"pct", text: role==="author"
+      ? "What fraction of researchers in your field believe that researchers like you (your subfield and career stage) would answer OK?"
+      : role==="reviewer" ? "What fraction of authors believe reviewers use AI this way?"
+                          : "What fraction of authors believe editors use AI this way?"},
+    {id:"q4", type:"choice", opts:[["yes","Yes"],["no","No"]], text:
+      role==="author" ? "If you did this, would you disclose it in the paper?"
+      : role==="reviewer" ? "If you did this, would you disclose it in your report to the editor?"
+                          : "If you did this, would you disclose it in your decision letter to the authors?"},
+    {id:"q5", type:"pct", text:
+      role==="author" ? "Of researchers in your field who did this, what fraction would disclose it?"
+      : role==="reviewer" ? "Of reviewers who did this, what fraction would disclose it?"
+                          : "Of editors who did this, what fraction would disclose it?"}
+  ];
+  if (Q6_ITEMS.includes(n)) {
+    qs.push(role==="author"
+      ? {id:"q6", type:"choice", text:"If a paper you were reading had been prepared this way, would you…",
+         opts:[["same","Read it as you would any other"],["sceptical","Read it more sceptically"],["not_read","Probably not read it"]]}
+      : role==="reviewer"
+      ? {id:"q6", type:"choice", text:"If a review of your own paper had been prepared this way, would you…",
+         opts:[["same","Give it the same weight"],["less","Give it less weight"],["set_aside","Ask the editor to set it aside"]]}
+      : {id:"q6", type:"choice", text:"If a decision on your own paper had been prepared this way, would you…",
+         opts:[["same","Accept it as you would any other"],["less","Trust it less"],["contest","Contest it"]]});
+  }
+  return qs;
+}
+
+const BACKGROUND = [
+  {id:"subfield", text:"Which best describes your main field?", opts:[
+    ["strategy","Strategy"],["ob","Organizational behaviour"],["ot","Organization theory"],
+    ["entrepreneurship","Entrepreneurship"],["operations","Operations"],["tim","Technology & innovation"],["other","Other"]]},
+  {id:"career", text:"What is your career stage?", opts:[
+    ["doctoral","Doctoral student"],["pre_tenure","Pre-tenure faculty"],["post_tenure","Tenured faculty"],["other","Other"]]},
+  {id:"editor_role", text:"Do you currently hold an editorial role at a journal (e.g., editor, associate or senior editor)?", opts:[["yes","Yes"],["no","No"]]}
+];
+
+/* ======================================================================
+   STATE, RANDOMIZATION, PERSISTENCE
+   ====================================================================== */
+const LS_KEY = "pdw2027_survey_state";
+function uuid(){ return (crypto.randomUUID ? crypto.randomUUID() :
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c=='x'?r:(r&3|8)).toString(16)})); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function newState(){
+  const roleOrder = shuffle(["author","reviewer","editor"]);
+  const itemOrder = {}; roleOrder.forEach(r=>itemOrder[r]=shuffle(ITEMS.map(i=>i.n)));
+  const screens = ["welcome","background"];
+  roleOrder.forEach(r=>{ screens.push("intro:"+r); itemOrder[r].forEach(n=>screens.push("item:"+r+":"+n)); });
+  screens.push("done");
+  return { id:uuid(), version:SURVEY_VERSION, started_at:new Date().toISOString(),
+           role_order:roleOrder, item_order:itemOrder, screens, pos:0,
+           background:{}, answers:{author:{},reviewer:{},editor:{}}, timing:{}, completed:false, consent:false };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e){ S=null; }
+if (!S || S.version!==SURVEY_VERSION) S = newState();
+function persistLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+
+const saveEl = document.getElementById("saveState");
+const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+async function saveRemote(){
+  persistLocal();
+  if (!LIVE){ saveEl.textContent = "Demo mode — answers not sent"; return true; }
+  const payload = { p_id:S.id, p_version:S.version, p_role_order:S.role_order, p_item_order:S.item_order,
+    p_background:S.background, p_answers:S.answers, p_timing:S.timing, p_completed:S.completed };
+  try{
+    const r = await fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/rpc/save_response",{
+      method:"POST", headers: Object.assign({ "apikey":SUPABASE_ANON_KEY, "Content-Type":"application/json" },
+        // legacy anon keys are JWTs and also go in Authorization; new sb_publishable_ keys do not
+        SUPABASE_ANON_KEY.startsWith("sb_") ? {} : { "Authorization":"Bearer "+SUPABASE_ANON_KEY }),
+      body:JSON.stringify(payload)});
+    if(!r.ok) throw new Error(r.status);
+    saveEl.textContent = "Saved"; return true;
+  }catch(e){ saveEl.textContent = "Not saved — check your connection"; return false; }
+}
+
+/* ======================================================================
+   RENDERING
+   ====================================================================== */
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let screenStart = Date.now();
+
+function setProgress(){
+  const total = S.screens.length-1;
+  document.getElementById("progress").style.width = (100*S.pos/total)+"%";
+}
+function go(delta){
+  const key = S.screens[S.pos];
+  S.timing[key] = (S.timing[key]||0) + Math.round((Date.now()-screenStart)/1000);
+  S.pos = Math.max(0, Math.min(S.screens.length-1, S.pos+delta));
+  if (S.screens[S.pos]==="done") { S.completed = true; S.completed_at = new Date().toISOString(); }
+  saveRemote(); render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function render(){
+  screenStart = Date.now(); setProgress();
+  const key = S.screens[S.pos];
+  if (key==="welcome") return renderWelcome();
+  if (key==="background") return renderBackground();
+  if (key.startsWith("intro:")) return renderIntro(key.split(":")[1]);
+  if (key.startsWith("item:")) { const [,r,n]=key.split(":"); return renderItem(r, +n); }
+  if (key==="done") return renderDone();
+}
+
+function renderWelcome(){
+  app.innerHTML = `
+    <div class="kicker">Before the workshop</div>
+    <h1>Where do you draw the line?</h1>
+    <p class="muted" style="font-size:18px">AI use in authoring, reviewing and editing management research</p>
+    <p>Thank you for registering for <em>Rage Against the Machine? From Mistrust to Warranted Trust in LLM-Era Management Scholarship</em>, a Professional Development Workshop at the Academy of Management Annual Meeting in Vienna.</p>
+    <p>This survey asks where you draw the line on using AI as an author, as a reviewer and as an editor, where you think your colleagues draw it, and what you would disclose. Everyone answers all three parts, whether or not you currently review or edit. The results will be shown in the session.</p>
+    <div class="facts">
+      <div><b>36 short items</b>three parts of twelve</div>
+      <div><b>About 25 minutes</b>progress is kept if you pause</div>
+      <div><b>Anonymous</b>we never ask for your name or email, and nothing identifying is stored with your answers</div>
+    </div>
+    <p>Most answers are a click. There are no right or wrong answers; we are interested in your own judgment. Results are reported only in aggregate, never for groups smaller than ten.</p>
+    <label class="consent"><input type="checkbox" id="consent" ${S.consent?"checked":""}>
+      <span>I am 18 or older, I have read the description above, and I agree to take part. I understand I can stop at any time.</span></label>
+    <div class="nav"><span class="muted" style="font-size:14px">Joel Baum · Tim Hannigan</span>
+      <button class="primary" id="start" ${S.consent?"":"disabled"}>Begin</button></div>`;
+  const cb = document.getElementById("consent"), b = document.getElementById("start");
+  cb.onchange = ()=>{ S.consent = cb.checked; b.disabled = !cb.checked; persistLocal(); };
+  b.onclick = ()=>go(1);
+}
+
+function choiceButtons(id, opts, cur, big){
+  return `<div class="opts">${opts.map(([v,l])=>`<button class="opt ${big?"big":""} ${cur===v?"sel":""}" data-q="${id}" data-v="${v}">${esc(l)}</button>`).join("")}</div>`;
+}
+function pctButtons(id, cur){
+  return `<div class="opts pct">${PCT.map(v=>`<button class="opt ${cur===v?"sel":""}" data-q="${id}" data-v="${v}" data-num="1">${v}%</button>`).join("")}</div>
+          <div class="scale-lab"><span>None</span><span>About half</span><span>All</span></div>`;
+}
+
+function renderBackground(){
+  const B = S.background;
+  app.innerHTML = `<div class="kicker">About you</div><h2>Three questions first</h2>
+    <p class="muted">These let us compare groups. Some later questions ask about “researchers like you”, meaning your field and career stage.</p>
+    ${BACKGROUND.map((q,i)=>`<div class="q"><div class="qt"><span class="qn">${i+1}</span>${esc(q.text)}</div>${choiceButtons(q.id,q.opts,B[q.id])}</div>`).join("")}
+    <div class="nav"><button class="link" id="back">Back</button><button class="primary" id="next">Continue</button></div>`;
+  wireButtons(B, ()=>BACKGROUND.every(q=>B[q.id]!==undefined));
+}
+
+function renderIntro(role){
+  const R = ROLES[role]; const part = S.role_order.indexOf(role)+1;
+  app.innerHTML = `<div class="kicker">Part ${part} of 3 · ${R.label}</div>
+    <h2>As ${R.noun}</h2>
+    <p>In this part, each of the twelve items completes the same question:</p>
+    <p class="item" style="font-style:italic">“${esc(R.stem)}”</p>
+    <div class="instr">${esc(INSTRUCTION)}</div>
+    <p class="muted">For each item you will be asked whether the use is acceptable, how you think others see it, and whether you would disclose it.</p>
+    <div class="nav"><button class="link" id="back">Back</button><button class="primary" id="next">Start part ${part}</button></div>`;
+  document.getElementById("back").onclick=()=>go(-1);
+  document.getElementById("next").onclick=()=>go(1);
+}
+
+function renderItem(role, n){
+  const R = ROLES[role]; const it = ITEMS.find(i=>i.n===n);
+  const idx = S.item_order[role].indexOf(n)+1; const part = S.role_order.indexOf(role)+1;
+  const A = S.answers[role][n] = S.answers[role][n] || {};
+  const qs = questionsFor(role, n);
+  app.innerHTML = `<div class="kicker">Part ${part} of 3 · ${R.label} · Item ${idx} of 12</div>
+    <div class="stem">${esc(R.stem)}</div>
+    <p class="item">…${esc(it[role].charAt(0).toLowerCase()+it[role].slice(1))}?</p>
+    ${qs.map((q,i)=>`<div class="q" id="wrap-${q.id}"><div class="qt"><span class="qn">${i+1}</span>${esc(q.text)}</div>
+      ${q.type==="pct"?pctButtons(q.id,A[q.id]):choiceButtons(q.id,q.opts,A[q.id],q.id==="q1")}</div>`).join("")}
+    <div class="nav"><button class="link" id="back">Back</button><button class="primary" id="next">Next</button></div>`;
+  wireButtons(A, ()=>qs.every(q=>A[q.id]!==undefined), qs.map(q=>q.id));
+}
+
+function wireButtons(store, complete, order){
+  const next = document.getElementById("next");
+  const dim = ()=>{ if(!order) return; let firstOpen=order.find(id=>store[id]===undefined);
+    order.forEach(id=>{ const el=document.getElementById("wrap-"+id); if(el) el.classList.toggle("dim", firstOpen!==undefined && order.indexOf(id)>order.indexOf(firstOpen)); }); };
+  const update = ()=>{ next.disabled = !complete(); dim(); };
+  app.querySelectorAll("button.opt").forEach(b=>b.onclick=()=>{
+    const q=b.dataset.q; store[q] = b.dataset.num ? +b.dataset.v : b.dataset.v;
+    app.querySelectorAll(`button.opt[data-q="${q}"]`).forEach(x=>x.classList.toggle("sel", x===b));
+    persistLocal(); update();
+    if(order){ const i=order.indexOf(q); const nxt=order.slice(i+1).find(id=>store[id]===undefined);
+      const el = nxt ? document.getElementById("wrap-"+nxt) : next;
+      if(el){ const r=el.getBoundingClientRect(); if(r.bottom>window.innerHeight-20) window.scrollBy({top:r.top-120,behavior:"smooth"}); } }
+  });
+  document.getElementById("back").onclick=()=>go(-1);
+  next.onclick=()=>{ if(complete()) go(1); };
+  update();
+}
+
+function renderDone(){
+  app.innerHTML = `<div class="kicker">Complete</div><h2>Thank you</h2>
+    <p>Your answers have been recorded anonymously. The results will be revealed during the workshop, beside the room’s own votes.</p>
+    <p class="muted">You may close this page. If you share this computer, the button below clears your answers from this browser.</p>
+    <div class="nav"><span></span><button class="link" id="clear">Clear from this browser</button></div>`;
+  document.getElementById("clear").onclick=()=>{ localStorage.removeItem(LS_KEY);
+    app.innerHTML=`<h2>Cleared</h2><p>Your answers were removed from this browser. Your submitted responses are unaffected.</p>`; };
+  saveRemote();
+}
+
+render();
+if (!LIVE) saveEl.textContent = "Demo mode — answers not sent";
+</script>
+</body>
+</html>
