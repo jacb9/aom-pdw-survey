@@ -35,7 +35,7 @@
   .q .qt{margin-bottom:10px}
   .q .qn{font:600 12px/1 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--accent);margin-right:6px}
   .opts{display:flex;flex-wrap:wrap;gap:8px}
-  .opts.pct{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;max-width:640px}
+  .opts.pct{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:640px}
   .opts.pct button{padding:9px 0;min-width:0}
   button.opt{font:15px/1.2 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:10px 16px;cursor:pointer;color:var(--ink)}
@@ -51,7 +51,7 @@
   .consent input{margin-top:5px;width:18px;height:18px}
   .err{color:var(--no);font:14px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin-top:10px}
   .save{font:12px -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--muted)}
-  @media (max-width:560px){.opts.pct{grid-template-columns:repeat(6,1fr)}.scale-lab{display:none}.card{padding:22px 18px}.facts{grid-template-columns:1fr}.item{font-size:19px}h1{font-size:25px}}
+  @media (max-width:560px){.opts.pct{grid-template-columns:repeat(3,1fr)}.scale-lab{display:none}.card{padding:22px 18px}.facts{grid-template-columns:1fr}.item{font-size:19px}h1{font-size:25px}}
 </style>
 </head>
 <body>
@@ -73,7 +73,7 @@ const SURVEY_VERSION = "pdw2027-v1";
 /* ======================================================================
    SURVEY CONTENT — from the PDW proposal (survey section and Appendix A).
    ====================================================================== */
-const INSTRUCTION = "Assume any tool mentioned is approved by the journal or your institution and does not retain what you give it.";
+const INSTRUCTION = "Assume any AI tool mentioned is permitted by the journal or your university and does not keep what you give it.";
 
 const ROLES = {
   author:   { label:"Authoring", noun:"an author",
@@ -88,7 +88,7 @@ const ROLES = {
 // refers back to row 9; with items shown in random order they name the agent in full.
 const ITEMS = [
  {n:1, regime:"Conventional tools",
-  author:"Use your word processor’s grammar checker to correct grammar and punctuation, accepting or rejecting each suggestion",
+  author:"Use your word processor’s grammar checker on your manuscript, accepting or rejecting each suggestion",
   reviewer:"Use your word processor’s grammar checker on your report, accepting or rejecting each suggestion",
   editor:"Use your word processor’s grammar checker on your decision letter, accepting or rejecting each suggestion"},
  {n:2, regime:"Conventional tools",
@@ -138,7 +138,7 @@ const ITEMS = [
 ];
 const Q6_ITEMS = [4,5,8,12];
 
-const PCT = [0,10,20,30,40,50,60,70,80,90,100];
+const BINS = [[0,"0–19%"],[20,"20–39%"],[40,"40–59%"],[60,"60–79%"],[80,"80–100%"]];  // stored as the bin’s lower bound
 
 function questionsFor(role, n){
   const qs = [
@@ -148,7 +148,7 @@ function questionsFor(role, n){
       ? "What fraction of researchers in your field believe that researchers like you (your subfield and career stage) would answer OK?"
       : role==="reviewer" ? "What fraction of authors believe reviewers use AI this way?"
                           : "What fraction of authors believe editors use AI this way?"},
-    {id:"q4", type:"choice", opts:[["yes","Yes"],["no","No"]], text:
+    {id:"q4", type:"choice", opts:[["yes","Yes"],["no","No"],["would_not","I would not do this"]], text:
       role==="author" ? "If you did this, would you disclose it in the paper?"
       : role==="reviewer" ? "If you did this, would you disclose it in your report to the editor?"
                           : "If you did this, would you disclose it in your decision letter to the authors?"},
@@ -258,7 +258,7 @@ function renderWelcome(){
     <p>This survey asks where you draw the line on using AI as an author, as a reviewer and as an editor, where you think your colleagues draw it, and what you would disclose. Everyone answers all three parts, whether or not you currently review or edit. The results will be shown in the session.</p>
     <div class="facts">
       <div><b>36 short items</b>three parts of twelve</div>
-      <div><b>About 20 minutes</b>progress is kept if you pause</div>
+      <div><b>About 25 minutes</b>progress is kept if you pause</div>
       <div><b>Anonymous</b>we never ask for your name or email, and nothing identifying is stored with your answers</div>
     </div>
     <p>Most answers are a click. There are no right or wrong answers; we are interested in your own judgment. Results are reported only in aggregate, never for groups smaller than ten.</p>
@@ -275,8 +275,7 @@ function choiceButtons(id, opts, cur, big){
   return `<div class="opts">${opts.map(([v,l])=>`<button class="opt ${big?"big":""} ${cur===v?"sel":""}" data-q="${id}" data-v="${v}">${esc(l)}</button>`).join("")}</div>`;
 }
 function pctButtons(id, cur){
-  return `<div class="opts pct">${PCT.map(v=>`<button class="opt ${cur===v?"sel":""}" data-q="${id}" data-v="${v}" data-num="1">${v}%</button>`).join("")}</div>
-          <div class="scale-lab"><span>None</span><span>About half</span><span>All</span></div>`;
+  return `<div class="opts pct">${BINS.map(([v,l])=>`<button class="opt ${cur===v?"sel":""}" data-q="${id}" data-v="${v}" data-num="1">${l}</button>`).join("")}</div>`;
 }
 
 function renderBackground(){
