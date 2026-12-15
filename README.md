@@ -46,14 +46,16 @@ For analysis, the `responses_long` view has one row per respondent × role × it
 | `role`, `role_position` | author / reviewer / editor, and whether that part came 1st, 2nd or 3rd |
 | `item`, `item_position` | proposal row number (1–12), and the position it was shown in (1–12) |
 | `q1_acceptable` | ok / not_ok |
-| `q2_pct_field_ok` | 0–100 |
-| `q3_pct_third_order` | 0–100 (authoring: researchers like you; reviewing/editing: authors' beliefs about reviewers/editors) |
-| `q4_would_disclose` | yes / no |
-| `q5_pct_colleagues_disclose` | 0–100 |
+| `q2_pct_field_ok` | lower bound of the 20-percent bin chosen: 0 (0–19%), 20, 40, 60 or 80 (80–100%) |
+| `q3_pct_third_order` | same bins (authoring: researchers like you; reviewing/editing: authors' beliefs about reviewers/editors) |
+| `q4_would_disclose` | yes / no / would_not |
+| `q5_pct_colleagues_disclose` | same bins |
 | `q6_receiving_end` | items 4, 5, 8 and 12 only |
 | `subfield`, `career_stage`, `editor_role` | background answers |
 
-Download it from **Table Editor → responses_long → Export to CSV**, or query it in the SQL Editor. The `timing` column holds seconds spent per screen, for the speeding screen.
+The optional open question is saved in the same `answers` column, so the table needs no change. To read the answers, run `supabase_open_view.sql` once in the SQL Editor. It creates a `responses_open` view with one row per respondent who wrote something: the text (`story`), who was involved (`involved`), and whether LLM use was `confirmed` or `suspected` (`certainty`). Screen the stories for identifying details before showing any in the session.
+
+Download either view from **Table Editor → (view name) → Export to CSV**, or query it in the SQL Editor. The `timing` column holds seconds spent per screen, for the speeding screen.
 
 ## 5. Before launch
 
