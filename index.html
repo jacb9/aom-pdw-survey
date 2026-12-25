@@ -80,7 +80,7 @@
    ====================================================================== */
 const SUPABASE_URL = "https://jgafbalhnqknxsdvnlfh.supabase.co";       // e.g. "https://abcdxyz.supabase.co"
 const SUPABASE_ANON_KEY = "sb_publishable_28lOjEaGsIMovQoRtx5g8w_a4WGmCXz";  // Project Settings → API Keys → publishable key (sb_publishable_…) or legacy anon key
-const SURVEY_VERSION = "pdw2027-v1";
+const SURVEY_VERSION = "pdw2027-v2";
 
 /* ======================================================================
    SURVEY CONTENT — from the PDW proposal (survey section and Appendix A).
@@ -104,9 +104,9 @@ const ITEMS = [
   reviewer:"Use your word processor’s grammar checker on your report, accepting or rejecting each suggestion",
   editor:"Use your word processor’s grammar checker on your decision letter, accepting or rejecting each suggestion"},
  {n:2, regime:"Conventional tools",
-  author:"Use a statistical package (e.g., R, Stata) to run the analyses reported in the paper",
-  reviewer:"Use statistical software to rerun the authors’ analyses from their posted data and code",
-  editor:"Use software to verify that the authors’ posted data and code reproduce their reported results"},
+  author:"Use software (e.g., R, Stata, NVivo, Atlas.ti) to run the analyses or organize the coding reported in the paper",
+  reviewer:"Use software to rerun the authors’ analyses from their posted data and code, or to organize excerpts from their data and notes",
+  editor:"Use software to verify that the authors’ posted data and code reproduce their results, or to organize the manuscript and reviews"},
  {n:3, regime:"LLM as aid",
   author:"Use an LLM to correct the spelling and grammar of your draft",
   reviewer:"Use an LLM to correct the spelling and grammar of your report",
@@ -132,15 +132,15 @@ const ITEMS = [
   reviewer:"Prompt an LLM to generate the overall assessment of the manuscript’s contribution, which you then refine",
   editor:"Prompt an LLM to generate the assessment of the manuscript’s contribution on which your decision rests, which you then refine"},
  {n:9, regime:"Configured agent",
-  author:"Have an agent you configured build the formal model of your theory, which you then refine",
-  reviewer:"Have an agent you configured build a formal reconstruction of the manuscript’s argument against standards you set, which you then refine",
+  author:"Have an agent you configured build the formal model of your theory, or the data structure from your first-order codes, which you then refine",
+  reviewer:"Have an agent you configured reconstruct the manuscript’s argument formally, or rebuild its data structure from the reported evidence, against standards you set, which you then refine",
   editor:"Have an agent you configured build a formal comparison of the reviews, mapping where and why they agree and disagree against criteria you set, which you then refine"},
  {n:10, regime:"Configured agent",
-  author:"Have an agent you configured check the proofs of theorems you stated and proved",
+  author:"Have an agent you configured check the proofs of theorems you stated and proved, or the coding you applied to your data",
   reviewer:"Have an agent you configured check the critique in your draft review against the standards you set",
   editor:"Have an agent you configured check your assessment of the manuscript against the criteria you set"},
  {n:11, regime:"Configured agent",
-  author:"Have an agent you configured generate the proofs of theorems you stated",
+  author:"Have an agent you configured generate the proofs of theorems you stated, or code your data using a codebook you developed",
   reviewer:"Have an agent you configured generate the arguments supporting objections you have stated",
   editor:"Have an agent you configured generate the reasoning supporting an assessment you have stated"},
  {n:12, regime:"Configured agent",
